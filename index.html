@@ -1,0 +1,2103 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Xirmon - Enterprise Warehouse Management System"
+    />
+    <title>Xirmon — Transform Your Warehouse</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --indigo: #6366f1;
+        --indigo-light: #818cff;
+        --indigo-dim: rgba(99, 102, 241, 0.15);
+        --indigo-border: rgba(99, 102, 241, 0.2);
+        --green: #10b981;
+        --bg: #07091c;
+        --surface: rgba(255, 255, 255, 0.03);
+        --text: #e2e4f0;
+        --muted: #6b7280;
+        --scroll-progress: 0%;
+      }
+
+      *,
+      *::before,
+      *::after {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        font-family: "DM Sans", sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        overflow-x: hidden;
+        cursor: none;
+      }
+
+      /* ── CUSTOM CURSOR ── */
+      #cursor {
+        position: fixed;
+        width: 12px;
+        height: 12px;
+        background: var(--indigo-light);
+        border-radius: 50%;
+        pointer-events: none;
+        z-index: 9999;
+        transform: translate(-50%, -50%);
+        transition:
+          width 0.2s,
+          height 0.2s,
+          background 0.2s;
+        mix-blend-mode: screen;
+      }
+      #cursor-ring {
+        position: fixed;
+        width: 40px;
+        height: 40px;
+        border: 1.5px solid rgba(129, 140, 255, 0.5);
+        border-radius: 50%;
+        pointer-events: none;
+        z-index: 9998;
+        transform: translate(-50%, -50%);
+        transition:
+          transform 0.12s ease-out,
+          width 0.3s,
+          height 0.3s,
+          border-color 0.3s;
+      }
+      body:has(a:hover) #cursor,
+      body:has(button:hover) #cursor {
+        width: 6px;
+        height: 6px;
+      }
+      body:has(a:hover) #cursor-ring,
+      body:has(button:hover) #cursor-ring {
+        width: 60px;
+        height: 60px;
+        border-color: var(--indigo-light);
+      }
+
+      /* ── SCROLL PROGRESS BAR ── */
+      #progress-bar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 2px;
+        width: var(--scroll-progress);
+        background: linear-gradient(
+          90deg,
+          var(--indigo) 0%,
+          var(--indigo-light) 50%,
+          var(--green) 100%
+        );
+        z-index: 2000;
+        transition: width 0.05s linear;
+      }
+
+      /* ── NOISE OVERLAY ── */
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+        pointer-events: none;
+        z-index: 1;
+        opacity: 0.35;
+      }
+
+      /* ── NAV ── */
+      nav {
+        position: fixed;
+        top: 0;
+        width: 100%;
+        z-index: 1000;
+        padding: 1.1rem 2.5rem;
+        backdrop-filter: blur(24px);
+        -webkit-backdrop-filter: blur(24px);
+        background: rgba(7, 9, 28, 0.75);
+        border-bottom: 1px solid var(--indigo-border);
+        transition:
+          background 0.4s,
+          box-shadow 0.4s;
+      }
+      nav.scrolled {
+        background: rgba(7, 9, 28, 0.95);
+        box-shadow: 0 4px 30px rgba(99, 102, 241, 0.08);
+      }
+      .nav-inner {
+        max-width: 1200px;
+        margin: 0 auto;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .logo {
+        font-family: "Syne", sans-serif;
+        font-size: 1.4rem;
+        font-weight: 800;
+        letter-spacing: -0.5px;
+        background: linear-gradient(135deg, #818cff 0%, #6366f1 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        cursor: pointer;
+      }
+      .nav-links {
+        display: flex;
+        gap: 2.5rem;
+        list-style: none;
+      }
+      .nav-links a {
+        color: var(--muted);
+        text-decoration: none;
+        font-size: 0.9rem;
+        font-weight: 500;
+        letter-spacing: 0.02em;
+        cursor: pointer;
+        transition: color 0.3s;
+        position: relative;
+        padding-bottom: 4px;
+      }
+      .nav-links a::after {
+        content: "";
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 0;
+        height: 1.5px;
+        background: var(--indigo-light);
+        transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      .nav-links a:hover,
+      .nav-links a.active {
+        color: #c7caff;
+      }
+      .nav-links a:hover::after,
+      .nav-links a.active::after {
+        width: 100%;
+      }
+      .nav-cta {
+        padding: 0.65rem 1.4rem;
+        background: linear-gradient(135deg, #6366f1 0%, #818cff 100%);
+        border: none;
+        border-radius: 8px;
+        color: white;
+        font-family: "DM Sans", sans-serif;
+        font-weight: 600;
+        font-size: 0.88rem;
+        cursor: pointer;
+        transition:
+          box-shadow 0.3s,
+          transform 0.3s;
+        letter-spacing: 0.02em;
+      }
+      .nav-cta:hover {
+        box-shadow: 0 0 28px rgba(99, 102, 241, 0.5);
+        transform: translateY(-2px);
+      }
+
+      /* ── SECTIONS ── */
+      main {
+        padding-top: 72px;
+      }
+      section {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 6rem 2rem;
+        position: relative;
+      }
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        width: 100%;
+      }
+
+      /* ── HERO ── */
+      .hero {
+        overflow: hidden;
+        padding: 0 2rem;
+        min-height: 100vh;
+      }
+      .hero-bg {
+        position: absolute;
+        inset: 0;
+        z-index: 0;
+      }
+      .blob {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(90px);
+      }
+      .blob1 {
+        width: 500px;
+        height: 500px;
+        background: radial-gradient(
+          circle,
+          rgba(99, 102, 241, 0.25) 0%,
+          transparent 70%
+        );
+        top: -150px;
+        left: -150px;
+      }
+      .blob2 {
+        width: 450px;
+        height: 450px;
+        background: radial-gradient(
+          circle,
+          rgba(16, 185, 129, 0.15) 0%,
+          transparent 70%
+        );
+        bottom: -100px;
+        right: -100px;
+      }
+      .blob3 {
+        width: 300px;
+        height: 300px;
+        background: radial-gradient(
+          circle,
+          rgba(236, 72, 153, 0.08) 0%,
+          transparent 70%
+        );
+        top: 40%;
+        left: 60%;
+      }
+
+      /* Grid lines hero bg */
+      .hero-grid {
+        position: absolute;
+        inset: 0;
+        background-image:
+          linear-gradient(rgba(99, 102, 241, 0.04) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(99, 102, 241, 0.04) 1px, transparent 1px);
+        background-size: 60px 60px;
+        z-index: 0;
+      }
+
+      .hero-content {
+        text-align: center;
+        z-index: 2;
+        position: relative;
+      }
+
+      .hero-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        background: rgba(99, 102, 241, 0.12);
+        border: 1px solid rgba(99, 102, 241, 0.3);
+        border-radius: 100px;
+        padding: 0.4rem 1rem;
+        font-size: 0.8rem;
+        font-weight: 500;
+        color: #a5b4fc;
+        margin-bottom: 2rem;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+      }
+      .hero-badge-dot {
+        width: 6px;
+        height: 6px;
+        background: var(--green);
+        border-radius: 50%;
+        animation: pulse-dot 2s infinite;
+      }
+      @keyframes pulse-dot {
+        0%,
+        100% {
+          opacity: 1;
+          transform: scale(1);
+        }
+        50% {
+          opacity: 0.5;
+          transform: scale(0.7);
+        }
+      }
+
+      .hero h1 {
+        font-family: "Syne", sans-serif;
+        font-size: clamp(2.8rem, 6vw, 5.5rem);
+        font-weight: 800;
+        line-height: 1.05;
+        letter-spacing: -2px;
+        margin-bottom: 1.5rem;
+      }
+      .hero h1 .gradient-word {
+        background: linear-gradient(
+          135deg,
+          #818cff 0%,
+          #a78bfa 40%,
+          #6366f1 100%
+        );
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        position: relative;
+      }
+      .hero h1 .outline-word {
+        -webkit-text-stroke: 1.5px rgba(129, 140, 255, 0.5);
+        -webkit-text-fill-color: transparent;
+      }
+      .hero p {
+        font-size: 1.15rem;
+        color: #8b90a8;
+        max-width: 560px;
+        margin: 0 auto 2.5rem;
+        line-height: 1.75;
+        font-weight: 300;
+      }
+      .hero-cta {
+        display: flex;
+        gap: 1.2rem;
+        justify-content: center;
+        flex-wrap: wrap;
+        margin-bottom: 4rem;
+      }
+
+      /* ── BUTTONS ── */
+      .btn {
+        padding: 0.9rem 2rem;
+        border: none;
+        border-radius: 10px;
+        font-family: "DM Sans", sans-serif;
+        font-size: 0.95rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        letter-spacing: 0.01em;
+      }
+      .btn-primary {
+        background: linear-gradient(135deg, #6366f1 0%, #818cff 100%);
+        color: white;
+        box-shadow: 0 4px 20px rgba(99, 102, 241, 0.35);
+      }
+      .btn-primary:hover {
+        transform: translateY(-3px) scale(1.03);
+        box-shadow: 0 12px 36px rgba(99, 102, 241, 0.5);
+      }
+      .btn-ghost {
+        background: transparent;
+        color: #a5b4fc;
+        border: 1.5px solid rgba(99, 102, 241, 0.35);
+      }
+      .btn-ghost:hover {
+        background: rgba(99, 102, 241, 0.08);
+        border-color: var(--indigo-light);
+        transform: translateY(-3px);
+      }
+
+      /* ── STATS ── */
+      .stats {
+        display: flex;
+        justify-content: center;
+        gap: 0;
+        flex-wrap: wrap;
+        border: 1px solid var(--indigo-border);
+        border-radius: 16px;
+        overflow: hidden;
+        background: var(--surface);
+        backdrop-filter: blur(10px);
+        max-width: 680px;
+        margin: 0 auto;
+      }
+      .stat-item {
+        flex: 1;
+        min-width: 160px;
+        padding: 1.8rem 2rem;
+        text-align: center;
+        border-right: 1px solid var(--indigo-border);
+      }
+      .stat-item:last-child {
+        border-right: none;
+      }
+      .stat-number {
+        font-family: "Syne", sans-serif;
+        font-size: 2rem;
+        font-weight: 800;
+        background: linear-gradient(135deg, #818cff, #6366f1);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+      .stat-label {
+        color: var(--muted);
+        font-size: 0.8rem;
+        margin-top: 0.3rem;
+        text-transform: uppercase;
+        letter-spacing: 0.07em;
+      }
+
+      /* ── SECTION HEADERS ── */
+      .section-label {
+        font-size: 0.72rem;
+        font-weight: 600;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        color: var(--indigo-light);
+        margin-bottom: 0.8rem;
+      }
+      .section-title {
+        font-family: "Syne", sans-serif;
+        font-size: clamp(2rem, 4vw, 3rem);
+        font-weight: 800;
+        line-height: 1.1;
+        letter-spacing: -1px;
+        margin-bottom: 1rem;
+      }
+      .section-desc {
+        color: #7b82a0;
+        font-size: 1rem;
+        line-height: 1.7;
+        font-weight: 300;
+        max-width: 520px;
+      }
+      .section-header {
+        margin-bottom: 4rem;
+      }
+      .section-header.center {
+        text-align: center;
+      }
+      .section-header.center .section-desc {
+        margin: 0 auto;
+      }
+
+      /* ── FEATURES ── */
+      #features {
+        background: linear-gradient(
+          to bottom,
+          var(--bg) 0%,
+          rgba(10, 12, 40, 0.8) 100%
+        );
+      }
+      .features-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1.5px;
+        background: var(--indigo-border);
+        border: 1px solid var(--indigo-border);
+        border-radius: 20px;
+        overflow: hidden;
+      }
+      .feature-card {
+        background: rgba(7, 9, 28, 0.95);
+        padding: 2.5rem;
+        transition: background 0.4s;
+        position: relative;
+        overflow: hidden;
+      }
+      .feature-card::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(
+          circle at 20% 80%,
+          rgba(99, 102, 241, 0.08) 0%,
+          transparent 60%
+        );
+        opacity: 0;
+        transition: opacity 0.4s;
+      }
+      .feature-card:hover::before {
+        opacity: 1;
+      }
+      .feature-card:hover {
+        background: rgba(14, 17, 50, 0.98);
+      }
+      .feature-icon-wrap {
+        width: 52px;
+        height: 52px;
+        border-radius: 12px;
+        background: rgba(99, 102, 241, 0.12);
+        border: 1px solid rgba(99, 102, 241, 0.2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        margin-bottom: 1.5rem;
+        transition:
+          transform 0.3s,
+          box-shadow 0.3s;
+      }
+      .feature-card:hover .feature-icon-wrap {
+        transform: scale(1.1) rotate(-3deg);
+        box-shadow: 0 8px 24px rgba(99, 102, 241, 0.25);
+      }
+      .feature-card h3 {
+        font-family: "Syne", sans-serif;
+        font-size: 1.05rem;
+        font-weight: 700;
+        margin-bottom: 0.75rem;
+        color: #d4d7f0;
+      }
+      .feature-card p {
+        color: #5e6480;
+        font-size: 0.88rem;
+        line-height: 1.7;
+        font-weight: 300;
+      }
+      .feature-number {
+        position: absolute;
+        top: 1.5rem;
+        right: 1.5rem;
+        font-family: "Syne", sans-serif;
+        font-size: 0.7rem;
+        font-weight: 700;
+        color: rgba(99, 102, 241, 0.2);
+        letter-spacing: 0.1em;
+      }
+
+      /* ── CAPABILITIES ── */
+      #capabilities {
+        padding: 8rem 2rem;
+      }
+      .cap-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 5rem;
+        align-items: center;
+        margin-bottom: 7rem;
+      }
+      .cap-row:last-child {
+        margin-bottom: 0;
+      }
+      .cap-row.reverse {
+        direction: rtl;
+      }
+      .cap-row.reverse > * {
+        direction: ltr;
+      }
+      .cap-text h2 {
+        font-family: "Syne", sans-serif;
+        font-size: 2.2rem;
+        font-weight: 800;
+        line-height: 1.15;
+        letter-spacing: -1px;
+        margin-bottom: 1.2rem;
+      }
+      .cap-text p {
+        color: #7b82a0;
+        line-height: 1.8;
+        font-size: 0.97rem;
+        font-weight: 300;
+        margin-bottom: 1.5rem;
+      }
+      .cap-check {
+        display: flex;
+        flex-direction: column;
+        gap: 0.6rem;
+      }
+      .cap-check-item {
+        display: flex;
+        align-items: center;
+        gap: 0.7rem;
+        font-size: 0.88rem;
+        color: #8b90a8;
+      }
+      .check-icon {
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: rgba(16, 185, 129, 0.1);
+        border: 1px solid rgba(16, 185, 129, 0.25);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.6rem;
+        color: var(--green);
+        flex-shrink: 0;
+      }
+      .cap-visual {
+        border-radius: 20px;
+        border: 1px solid var(--indigo-border);
+        overflow: hidden;
+        background: var(--surface);
+        aspect-ratio: 4/3;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+      }
+      .cap-visual-inner {
+        font-size: 5rem;
+        z-index: 2;
+        filter: drop-shadow(0 0 40px rgba(99, 102, 241, 0.3));
+      }
+      .cap-visual::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background:
+          radial-gradient(
+            circle at 30% 30%,
+            rgba(99, 102, 241, 0.12) 0%,
+            transparent 60%
+          ),
+          radial-gradient(
+            circle at 70% 70%,
+            rgba(16, 185, 129, 0.06) 0%,
+            transparent 60%
+          );
+      }
+      /* Floating mini cards inside visual */
+      .cap-visual-card {
+        position: absolute;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 10px;
+        padding: 0.6rem 0.9rem;
+        font-size: 0.7rem;
+        font-weight: 500;
+        color: #a5b4fc;
+        backdrop-filter: blur(10px);
+      }
+      .cap-visual-card.top-left {
+        top: 18px;
+        left: 18px;
+      }
+      .cap-visual-card.bottom-right {
+        bottom: 18px;
+        right: 18px;
+      }
+      .cap-visual-card .mini-dot {
+        display: inline-block;
+        width: 6px;
+        height: 6px;
+        background: var(--green);
+        border-radius: 50%;
+        margin-right: 5px;
+        animation: pulse-dot 2s infinite;
+      }
+
+      /* ── PRICING ── */
+      #pricing {
+        background: linear-gradient(
+          to bottom,
+          rgba(10, 12, 40, 0.8) 0%,
+          var(--bg) 100%
+        );
+      }
+      .pricing-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1.5rem;
+        align-items: center;
+      }
+      .pricing-card {
+        background: var(--surface);
+        border: 1px solid var(--indigo-border);
+        border-radius: 20px;
+        padding: 2.5rem;
+        transition:
+          transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1),
+          box-shadow 0.4s;
+        position: relative;
+        overflow: hidden;
+      }
+      .pricing-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(99, 102, 241, 0.4),
+          transparent
+        );
+      }
+      .pricing-card.featured {
+        background: linear-gradient(
+          135deg,
+          rgba(99, 102, 241, 0.15) 0%,
+          rgba(16, 185, 129, 0.05) 100%
+        );
+        border-color: rgba(99, 102, 241, 0.5);
+        box-shadow:
+          0 0 60px rgba(99, 102, 241, 0.15),
+          inset 0 0 60px rgba(99, 102, 241, 0.03);
+        transform: scale(1.04);
+      }
+      .pricing-card.featured::before {
+        background: linear-gradient(
+          90deg,
+          transparent,
+          var(--indigo),
+          transparent
+        );
+      }
+      .pricing-card:hover {
+        transform: translateY(-12px);
+      }
+      .pricing-card.featured:hover {
+        transform: scale(1.04) translateY(-12px);
+      }
+      .plan-badge {
+        display: inline-block;
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        padding: 0.3rem 0.8rem;
+        border-radius: 100px;
+        margin-bottom: 1.2rem;
+      }
+      .plan-badge.popular {
+        background: rgba(99, 102, 241, 0.2);
+        color: var(--indigo-light);
+        border: 1px solid rgba(99, 102, 241, 0.3);
+      }
+      .plan-badge.starter {
+        background: rgba(107, 114, 128, 0.1);
+        color: var(--muted);
+        border: 1px solid rgba(107, 114, 128, 0.2);
+      }
+      .plan-badge.enterprise {
+        background: rgba(16, 185, 129, 0.1);
+        color: var(--green);
+        border: 1px solid rgba(16, 185, 129, 0.2);
+      }
+      .pricing-card h3 {
+        font-family: "Syne", sans-serif;
+        font-size: 1.2rem;
+        font-weight: 700;
+        margin-bottom: 0.3rem;
+      }
+      .price {
+        font-family: "Syne", sans-serif;
+        font-size: 3rem;
+        font-weight: 800;
+        background: linear-gradient(135deg, #818cff, #6366f1);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        line-height: 1;
+        margin: 1rem 0 0.2rem;
+      }
+      .price-period {
+        color: var(--muted);
+        font-size: 0.85rem;
+        margin-bottom: 2rem;
+      }
+      .pricing-features {
+        list-style: none;
+        margin-bottom: 2rem;
+      }
+      .pricing-features li {
+        padding: 0.65rem 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+        color: #7b82a0;
+        font-size: 0.88rem;
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+      }
+      .pricing-features li::before {
+        content: "✓";
+        color: var(--green);
+        font-weight: 700;
+        font-size: 0.75rem;
+        flex-shrink: 0;
+      }
+
+      /* ── CONTACT ── */
+      #contact {
+        background: var(--bg);
+      }
+      .contact-wrap {
+        display: grid;
+        grid-template-columns: 1fr 1.4fr;
+        gap: 5rem;
+        align-items: start;
+      }
+      .contact-info h2 {
+        font-family: "Syne", sans-serif;
+        font-size: 2.5rem;
+        font-weight: 800;
+        letter-spacing: -1px;
+        margin-bottom: 1rem;
+        line-height: 1.1;
+      }
+      .contact-info p {
+        color: #7b82a0;
+        font-size: 0.97rem;
+        line-height: 1.75;
+        font-weight: 300;
+        margin-bottom: 2.5rem;
+      }
+      .contact-meta {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+      }
+      .contact-meta-item {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        color: #8b90a8;
+        font-size: 0.88rem;
+      }
+      .contact-meta-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 9px;
+        background: rgba(99, 102, 241, 0.08);
+        border: 1px solid rgba(99, 102, 241, 0.15);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.9rem;
+        flex-shrink: 0;
+      }
+      .contact-form-wrap {
+        background: var(--surface);
+        border: 1px solid var(--indigo-border);
+        border-radius: 20px;
+        padding: 3rem;
+      }
+      .form-group {
+        margin-bottom: 1.4rem;
+      }
+      .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+      }
+      .form-group label {
+        display: block;
+        font-size: 0.8rem;
+        font-weight: 600;
+        letter-spacing: 0.05em;
+        color: #8b90a8;
+        text-transform: uppercase;
+        margin-bottom: 0.5rem;
+      }
+      .form-group input,
+      .form-group textarea,
+      .form-group select {
+        width: 100%;
+        padding: 0.85rem 1.1rem;
+        background: rgba(0, 0, 0, 0.3);
+        border: 1px solid rgba(99, 102, 241, 0.18);
+        border-radius: 10px;
+        color: var(--text);
+        font-family: "DM Sans", sans-serif;
+        font-size: 0.9rem;
+        transition:
+          border-color 0.3s,
+          box-shadow 0.3s,
+          transform 0.2s;
+        outline: none;
+      }
+      .form-group input::placeholder,
+      .form-group textarea::placeholder {
+        color: rgba(255, 255, 255, 0.2);
+      }
+      .form-group input:focus,
+      .form-group textarea:focus {
+        border-color: var(--indigo);
+        box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
+        transform: translateY(-1px);
+      }
+      .form-group textarea {
+        resize: vertical;
+        min-height: 130px;
+      }
+      .send-btn {
+        width: 100%;
+        padding: 1rem;
+        background: linear-gradient(135deg, #6366f1 0%, #818cff 100%);
+        border: none;
+        border-radius: 10px;
+        color: white;
+        font-family: "DM Sans", sans-serif;
+        font-size: 0.95rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.3s;
+        letter-spacing: 0.02em;
+        position: relative;
+        overflow: hidden;
+      }
+      .send-btn::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          135deg,
+          transparent 40%,
+          rgba(255, 255, 255, 0.1) 100%
+        );
+        transition: opacity 0.3s;
+        opacity: 0;
+      }
+      .send-btn:hover {
+        box-shadow: 0 8px 30px rgba(99, 102, 241, 0.45);
+        transform: translateY(-2px);
+      }
+      .send-btn:hover::before {
+        opacity: 1;
+      }
+      .send-btn:disabled {
+        opacity: 0.7;
+        cursor: not-allowed;
+        transform: none;
+      }
+
+      /* Toast */
+      #toast {
+        position: fixed;
+        bottom: 2rem;
+        right: 2rem;
+        background: rgba(16, 185, 129, 0.12);
+        border: 1px solid rgba(16, 185, 129, 0.3);
+        border-radius: 12px;
+        padding: 1rem 1.5rem;
+        color: var(--green);
+        font-size: 0.9rem;
+        font-weight: 500;
+        z-index: 9990;
+        transform: translateY(120px);
+        opacity: 0;
+        transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+      }
+      #toast.show {
+        transform: translateY(0);
+        opacity: 1;
+      }
+      #toast.error {
+        background: rgba(239, 68, 68, 0.12);
+        border-color: rgba(239, 68, 68, 0.3);
+        color: #f87171;
+      }
+
+      /* ── FOOTER ── */
+      footer {
+        border-top: 1px solid rgba(99, 102, 241, 0.08);
+        padding: 4rem 2rem 2rem;
+        position: relative;
+      }
+      .footer-glow {
+        position: absolute;
+        top: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 600px;
+        height: 1px;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(99, 102, 241, 0.4),
+          transparent
+        );
+      }
+      .footer-inner {
+        max-width: 1200px;
+        margin: 0 auto;
+      }
+      .footer-top {
+        display: grid;
+        grid-template-columns: 1.5fr repeat(4, 1fr);
+        gap: 2rem;
+        margin-bottom: 3rem;
+      }
+      .footer-brand .logo-large {
+        font-family: "Syne", sans-serif;
+        font-size: 1.5rem;
+        font-weight: 800;
+        background: linear-gradient(135deg, #818cff, #6366f1);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 0.8rem;
+      }
+      .footer-brand p {
+        color: var(--muted);
+        font-size: 0.85rem;
+        line-height: 1.7;
+        font-weight: 300;
+      }
+      .footer-col h5 {
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: #5e6480;
+        margin-bottom: 1.2rem;
+      }
+      .footer-col ul {
+        list-style: none;
+      }
+      .footer-col li {
+        margin-bottom: 0.6rem;
+      }
+      .footer-col a {
+        color: var(--muted);
+        text-decoration: none;
+        font-size: 0.85rem;
+        transition: color 0.3s;
+      }
+      .footer-col a:hover {
+        color: #a5b4fc;
+      }
+      .footer-bottom {
+        border-top: 1px solid rgba(255, 255, 255, 0.04);
+        padding-top: 1.5rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        color: #3d4058;
+        font-size: 0.8rem;
+      }
+
+      /* ── DIVIDER ── */
+      .section-divider {
+        width: 100%;
+        height: 1px;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(99, 102, 241, 0.15),
+          transparent
+        );
+        margin: 0;
+      }
+
+      /* ── ANIMATIONS — NO CSS initial states, GSAP owns all opacity/transform ── */
+      /* .reveal classes are just markers for JS to query */
+
+      /* ── SCROLLBAR ── */
+      ::-webkit-scrollbar {
+        width: 4px;
+      }
+      ::-webkit-scrollbar-track {
+        background: var(--bg);
+      }
+      ::-webkit-scrollbar-thumb {
+        background: rgba(99, 102, 241, 0.3);
+        border-radius: 4px;
+      }
+
+      /* ── MOBILE ── */
+      @media (max-width: 900px) {
+        .features-grid {
+          grid-template-columns: 1fr 1fr;
+        }
+        .cap-row,
+        .cap-row.reverse {
+          grid-template-columns: 1fr;
+          direction: ltr;
+          gap: 2rem;
+        }
+        .pricing-grid {
+          grid-template-columns: 1fr;
+        }
+        .pricing-card.featured {
+          transform: none;
+        }
+        .contact-wrap {
+          grid-template-columns: 1fr;
+          gap: 3rem;
+        }
+        .footer-top {
+          grid-template-columns: 1fr 1fr;
+        }
+        .form-row {
+          grid-template-columns: 1fr;
+        }
+      }
+      @media (max-width: 620px) {
+        .features-grid {
+          grid-template-columns: 1fr;
+        }
+        .nav-links {
+          display: none;
+        }
+        .hero h1 {
+          font-size: 2.5rem;
+          letter-spacing: -1px;
+        }
+        .stats {
+          flex-direction: column;
+        }
+        .stat-item {
+          border-right: none;
+          border-bottom: 1px solid var(--indigo-border);
+        }
+        .stat-item:last-child {
+          border-bottom: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Cursor -->
+    <div id="cursor"></div>
+    <div id="cursor-ring"></div>
+
+    <!-- Scroll progress bar -->
+    <div id="progress-bar"></div>
+
+    <!-- Toast notification -->
+    <div id="toast">✓ Message sent to our team!</div>
+
+    <!-- Nav -->
+    <nav id="nav">
+      <div class="nav-inner">
+        <div class="logo">⚡ Xirmon</div>
+        <ul class="nav-links">
+          <li><a href="#home" data-section="home" class="active">Home</a></li>
+          <li><a href="#features" data-section="features">Features</a></li>
+          <li>
+            <a href="#capabilities" data-section="capabilities">Capabilities</a>
+          </li>
+          <li><a href="#pricing" data-section="pricing">Pricing</a></li>
+          <li><a href="#contact" data-section="contact">Contact</a></li>
+        </ul>
+        <button class="nav-cta" onclick="scrollToSection('contact')">
+          Get Started →
+        </button>
+      </div>
+    </nav>
+
+    <main>
+      <!-- ── HERO ── -->
+      <section id="home" class="hero">
+        <div class="hero-bg">
+          <div class="hero-grid"></div>
+          <div class="blob blob1"></div>
+          <div class="blob blob2"></div>
+          <div class="blob blob3"></div>
+        </div>
+        <div class="container">
+          <div class="hero-content">
+            <div class="hero-badge">
+              <span class="hero-badge-dot"></span>
+              Now in Public Beta · v2.4.1
+            </div>
+            <h1>
+              Warehouse <span class="gradient-word">Operations</span><br />
+              <span class="outline-word">Reimagined</span>
+            </h1>
+            <p>
+              Real-time inventory optimization, intelligent supply chain
+              orchestration, and workforce management — unified in one platform
+              built for scale.
+            </p>
+            <div class="hero-cta">
+              <button
+                class="btn btn-primary"
+                onclick="scrollToSection('features')"
+              >
+                Explore Features ↓
+              </button>
+              <button
+                class="btn btn-ghost"
+                onclick="scrollToSection('contact')"
+              >
+                Book a Demo
+              </button>
+            </div>
+            <div class="stats">
+              <div class="stat-item">
+                <div class="stat-number" data-target="12.5">0</div>
+                <div class="stat-label">Million Units Tracked</div>
+              </div>
+              <div class="stat-item">
+                <div class="stat-number" data-target="99.8" data-suffix="%">
+                  0%
+                </div>
+                <div class="stat-label">Accuracy Rate</div>
+              </div>
+              <div class="stat-item">
+                <div class="stat-number" data-target="240" data-suffix="ms">
+                  0ms
+                </div>
+                <div class="stat-label">Avg Response Time</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="section-divider"></div>
+
+      <!-- ── FEATURES ── -->
+      <section id="features">
+        <div class="container">
+          <div class="section-header">
+            <div class="section-label reveal">Platform Features</div>
+            <h2 class="section-title reveal">
+              Everything you need<br />to run the warehouse.
+            </h2>
+            <p class="section-desc reveal">
+              From receiving to shipment, every operation tracked and optimized
+              in real-time.
+            </p>
+          </div>
+          <div class="features-grid">
+            <div class="feature-card reveal">
+              <span class="feature-number">01</span>
+              <div class="feature-icon-wrap">📦</div>
+              <h3>Real-time Inventory</h3>
+              <p>
+                Track every SKU across zones, bins, and locations with zero data
+                lag. Barcode scanning, QR, RFID-ready.
+              </p>
+            </div>
+            <div class="feature-card reveal">
+              <span class="feature-number">02</span>
+              <div class="feature-icon-wrap">🚚</div>
+              <h3>Supply Chain Ops</h3>
+              <p>
+                Purchase orders, receiving, picking, packing, and shipping.
+                Automated workflows that scale with your business.
+              </p>
+            </div>
+            <div class="feature-card reveal">
+              <span class="feature-number">03</span>
+              <div class="feature-icon-wrap">👥</div>
+              <h3>Team Management</h3>
+              <p>
+                Role-based access, GPS tracking, visit planning, and real-time
+                mobile sync for field agents and staff.
+              </p>
+            </div>
+            <div class="feature-card reveal">
+              <span class="feature-number">04</span>
+              <div class="feature-icon-wrap">📊</div>
+              <h3>Analytics & Insights</h3>
+              <p>
+                KPI dashboards, audit trails, and data-driven reporting for
+                smarter, faster decisions at every level.
+              </p>
+            </div>
+            <div class="feature-card reveal">
+              <span class="feature-number">05</span>
+              <div class="feature-icon-wrap">🔗</div>
+              <h3>Seamless Integrations</h3>
+              <p>
+                REST APIs, webhooks, and plug-and-play connectors for ERP,
+                accounting, and e-commerce platforms.
+              </p>
+            </div>
+            <div class="feature-card reveal">
+              <span class="feature-number">06</span>
+              <div class="feature-icon-wrap">🏢</div>
+              <h3>Enterprise-Ready</h3>
+              <p>
+                Multi-tenant architecture, GDPR compliant, SOC 2 certified,
+                99.99% uptime SLA guaranteed.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="section-divider"></div>
+
+      <!-- ── CAPABILITIES ── -->
+      <section id="capabilities">
+        <div class="container">
+          <div class="section-header center">
+            <div class="section-label reveal">How It Works</div>
+            <h2 class="section-title reveal">Advanced Capabilities</h2>
+            <p class="section-desc reveal">
+              Dive deeper into what makes Xirmon the platform of choice for
+              enterprise warehouses globally.
+            </p>
+          </div>
+
+          <div class="cap-row">
+            <div class="cap-text reveal-left">
+              <div class="section-label">Inventory</div>
+              <h2>Smart Inventory Mastery</h2>
+              <p>
+                Track products across zones, bins, and locations with surgical
+                precision. Lot management, expiry tracking, and real-time
+                balance updates across every warehouse you operate.
+              </p>
+              <div class="cap-check">
+                <div class="cap-check-item">
+                  <div class="check-icon">✓</div>
+                  Multi-warehouse coordination
+                </div>
+                <div class="cap-check-item">
+                  <div class="check-icon">✓</div>
+                  Lot & expiry tracking
+                </div>
+                <div class="cap-check-item">
+                  <div class="check-icon">✓</div>
+                  Real-time balance sync
+                </div>
+                <div class="cap-check-item">
+                  <div class="check-icon">✓</div>
+                  Zone & bin-level precision
+                </div>
+              </div>
+            </div>
+            <div class="cap-visual reveal-right">
+              <div class="cap-visual-card top-left">
+                <span class="mini-dot"></span>Live sync · 240ms
+              </div>
+              <div class="cap-visual-inner">🏪</div>
+              <div class="cap-visual-card bottom-right">12.5M+ SKUs</div>
+            </div>
+          </div>
+
+          <div class="cap-row reverse">
+            <div class="cap-text reveal-right">
+              <div class="section-label">Field Ops</div>
+              <h2>Mobile Field Operations</h2>
+              <p>
+                Empower your team with an offline-first mobile app. GPS-tracked
+                routes, real-time sync when back online, and full visit
+                analytics for field managers.
+              </p>
+              <div class="cap-check">
+                <div class="cap-check-item">
+                  <div class="check-icon">✓</div>
+                  GPS route tracking
+                </div>
+                <div class="cap-check-item">
+                  <div class="check-icon">✓</div>
+                  Visit planning & analytics
+                </div>
+                <div class="cap-check-item">
+                  <div class="check-icon">✓</div>
+                  Offline data sync
+                </div>
+                <div class="cap-check-item">
+                  <div class="check-icon">✓</div>
+                  iOS & Android ready
+                </div>
+              </div>
+            </div>
+            <div class="cap-visual reveal-left">
+              <div class="cap-visual-card top-left">
+                <span class="mini-dot"></span>Route optimized
+              </div>
+              <div class="cap-visual-inner">🗺️</div>
+              <div class="cap-visual-card bottom-right">14 Field modules</div>
+            </div>
+          </div>
+
+          <div class="cap-row">
+            <div class="cap-text reveal-left">
+              <div class="section-label">Fulfillment</div>
+              <h2>Automated Order Fulfillment</h2>
+              <p>
+                From purchase order to final shipment, every step is tracked and
+                automated. Intelligent pick task assignment, wave picking, and
+                exception handling built-in.
+              </p>
+              <div class="cap-check">
+                <div class="cap-check-item">
+                  <div class="check-icon">✓</div>
+                  Auto-generated pick tasks
+                </div>
+                <div class="cap-check-item">
+                  <div class="check-icon">✓</div>
+                  Pack & ship workflows
+                </div>
+                <div class="cap-check-item">
+                  <div class="check-icon">✓</div>
+                  Exception handling
+                </div>
+                <div class="cap-check-item">
+                  <div class="check-icon">✓</div>
+                  Carrier integration ready
+                </div>
+              </div>
+            </div>
+            <div class="cap-visual reveal-right">
+              <div class="cap-visual-card top-left">
+                <span class="mini-dot"></span>Tasks auto-assigned
+              </div>
+              <div class="cap-visual-inner">📋</div>
+              <div class="cap-visual-card bottom-right">99.8% accuracy</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="section-divider"></div>
+
+      <!-- ── PRICING ── -->
+      <section id="pricing">
+        <div class="container">
+          <div class="section-header center">
+            <div class="section-label reveal">Transparent Pricing</div>
+            <h2 class="section-title reveal">Choose your plan.</h2>
+            <p class="section-desc reveal">
+              No hidden fees. No surprises. Scale up or down as your operations
+              grow.
+            </p>
+          </div>
+          <div class="pricing-grid">
+            <div class="pricing-card reveal">
+              <span class="plan-badge starter">Starter</span>
+              <h3>For growing teams</h3>
+              <div class="price">$499</div>
+              <div class="price-period">per month, billed annually</div>
+              <ul class="pricing-features">
+                <li>Up to 50,000 SKUs</li>
+                <li>1 Warehouse</li>
+                <li>5 Users included</li>
+                <li>Basic Analytics</li>
+                <li>Email Support</li>
+              </ul>
+              <button class="btn btn-ghost" style="width: 100%">
+                Get Started
+              </button>
+            </div>
+
+            <div class="pricing-card featured reveal">
+              <span class="plan-badge popular">⚡ Most Popular</span>
+              <h3>For scaling operations</h3>
+              <div class="price">$1,299</div>
+              <div class="price-period">per month, billed annually</div>
+              <ul class="pricing-features">
+                <li>Unlimited SKUs</li>
+                <li>Up to 5 Warehouses</li>
+                <li>50 Users included</li>
+                <li>Advanced Analytics</li>
+                <li>Priority Support</li>
+                <li>Mobile App access</li>
+                <li>All integrations</li>
+              </ul>
+              <button class="btn btn-primary" style="width: 100%">
+                Start Free Trial
+              </button>
+            </div>
+
+            <div class="pricing-card reveal">
+              <span class="plan-badge enterprise">Enterprise</span>
+              <h3>For global enterprises</h3>
+              <div class="price">Custom</div>
+              <div class="price-period">Let's build together</div>
+              <ul class="pricing-features">
+                <li>Everything in Pro</li>
+                <li>Unlimited Warehouses</li>
+                <li>Unlimited Users</li>
+                <li>Custom Integrations</li>
+                <li>Dedicated Support</li>
+                <li>SLA Guarantee</li>
+                <li>On-premise option</li>
+              </ul>
+              <button
+                class="btn btn-ghost"
+                style="width: 100%"
+                onclick="scrollToSection('contact')"
+              >
+                Contact Sales
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="section-divider"></div>
+
+      <!-- ── CONTACT ── -->
+      <section id="contact">
+        <div class="container">
+          <div class="contact-wrap">
+            <div class="contact-info">
+              <div class="section-label reveal">Get in Touch</div>
+              <h2 class="reveal">
+                Let's talk<br />about your<br /><span
+                  style="color: var(--indigo-light)"
+                  >warehouse.</span
+                >
+              </h2>
+              <p class="reveal">
+                Our team of warehouse operations experts will respond within 24
+                hours. Tell us what you're building.
+              </p>
+              <div class="contact-meta reveal">
+                <div class="contact-meta-item">
+                  <div class="contact-meta-icon">✉️</div>
+                  hello@xirmon.io
+                </div>
+                <div class="contact-meta-item">
+                  <div class="contact-meta-icon">📍</div>
+                  Tashkent, Uzbekistan · Global
+                </div>
+                <div class="contact-meta-item">
+                  <div class="contact-meta-icon">⚡</div>
+                  Response within 24 hours
+                </div>
+              </div>
+            </div>
+
+            <div class="contact-form-wrap reveal-right">
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Full Name</label>
+                  <input
+                    type="text"
+                    id="contact-name"
+                    placeholder="Alex Johnson"
+                  />
+                </div>
+                <div class="form-group">
+                  <label>Email</label>
+                  <input
+                    type="email"
+                    id="contact-email"
+                    placeholder="alex@company.com"
+                    required
+                  />
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Company</label>
+                <input
+                  type="text"
+                  id="contact-company"
+                  placeholder="Acme Logistics Co."
+                />
+              </div>
+              <div class="form-group">
+                <label>What can we help with?</label>
+                <textarea
+                  id="contact-message"
+                  placeholder="Tell us about your warehouse setup, challenges, and goals..."
+                ></textarea>
+              </div>
+              <button class="send-btn" id="send-btn" onclick="sendToTelegram()">
+                <span id="send-btn-text">Send Message →</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ── FOOTER ── -->
+    <footer>
+      <div class="footer-glow"></div>
+      <div class="footer-inner">
+        <div class="footer-top">
+          <div class="footer-brand">
+            <div class="logo-large">⚡ Xirmon</div>
+            <p>
+              Enterprise-grade warehouse management for the modern supply chain.
+              Built for scale, designed for humans.
+            </p>
+          </div>
+          <div class="footer-col">
+            <h5>Product</h5>
+            <ul>
+              <li>
+                <a href="#features" onclick="scrollToSection('features')"
+                  >Features</a
+                >
+              </li>
+              <li>
+                <a
+                  href="#capabilities"
+                  onclick="scrollToSection('capabilities')"
+                  >Capabilities</a
+                >
+              </li>
+              <li>
+                <a href="#pricing" onclick="scrollToSection('pricing')"
+                  >Pricing</a
+                >
+              </li>
+              <!-- <li><a href="#">Security</a></li> -->
+            </ul>
+          </div>
+          <!-- <div class="footer-col">
+          <h5>Company</h5>
+          <ul>
+            <li><a href="#">About</a></li>
+            <li><a href="#">Blog</a></li>
+            <li><a href="#">Careers</a></li>
+            <li><a href="#">Press</a></li>
+          </ul>
+        </div> -->
+          <!-- <div class="footer-col">
+          <h5>Resources</h5>
+          <ul>
+            <li><a href="#">Documentation</a></li>
+            <li><a href="#">API Reference</a></li>
+            <li><a href="#">Community</a></li>
+            <li><a href="#">Status</a></li>
+          </ul>
+        </div> -->
+          <!-- <div class="footer-col">
+          <h5>Legal</h5>
+          <ul>
+            <li><a href="#">Privacy Policy</a></li>
+            <li><a href="#">Terms of Service</a></li>
+            <li><a href="#">Cookie Policy</a></li>
+            <li><a href="#">GDPR</a></li>
+          </ul>
+        </div> -->
+        </div>
+        <div class="footer-bottom">
+          <span>© 2026 Xirmon Inc. All rights reserved.</span>
+          <span>Transforming warehouse operations globally.</span>
+        </div>
+      </div>
+    </footer>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script>
+      // ══════════════════════════════════════════
+      //  CURSOR
+      // ══════════════════════════════════════════
+      const cursor = document.getElementById("cursor");
+      const cursorRing = document.getElementById("cursor-ring");
+      let cursorX = 0,
+        cursorY = 0,
+        ringX = 0,
+        ringY = 0;
+      document.addEventListener("mousemove", (e) => {
+        cursorX = e.clientX;
+        cursorY = e.clientY;
+        cursor.style.left = cursorX + "px";
+        cursor.style.top = cursorY + "px";
+      });
+      function animateCursorRing() {
+        ringX += (cursorX - ringX) * 0.12;
+        ringY += (cursorY - ringY) * 0.12;
+        cursorRing.style.left = ringX + "px";
+        cursorRing.style.top = ringY + "px";
+        requestAnimationFrame(animateCursorRing);
+      }
+      animateCursorRing();
+
+      // ══════════════════════════════════════════
+      //  SCROLL PROGRESS & NAV HIGHLIGHT
+      // ══════════════════════════════════════════
+      const progressBar = document.getElementById("progress-bar");
+      const nav = document.getElementById("nav");
+      const navLinks = document.querySelectorAll(".nav-links a[data-section]");
+      const sections = document.querySelectorAll("section[id]");
+
+      window.addEventListener("scroll", () => {
+        const scrollTop = window.scrollY;
+        const docHeight =
+          document.documentElement.scrollHeight - window.innerHeight;
+        const progress = Math.min((scrollTop / docHeight) * 100, 100);
+        document.documentElement.style.setProperty(
+          "--scroll-progress",
+          progress + "%",
+        );
+
+        // nav bg
+        if (scrollTop > 80) nav.classList.add("scrolled");
+        else nav.classList.remove("scrolled");
+
+        // Active nav link
+        let current = "home";
+        sections.forEach((section) => {
+          const top = section.offsetTop - 120;
+          if (scrollTop >= top) current = section.id;
+        });
+        navLinks.forEach((link) => {
+          link.classList.toggle("active", link.dataset.section === current);
+        });
+      });
+
+      // ══════════════════════════════════════════
+      //  SMOOTH SCROLL TO SECTION
+      // ══════════════════════════════════════════
+      function scrollToSection(id) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const top = el.offsetTop - 72;
+        window.scrollTo({ top, behavior: "smooth" });
+      }
+
+      navLinks.forEach((link) => {
+        link.addEventListener("click", (e) => {
+          e.preventDefault();
+          scrollToSection(link.dataset.section);
+        });
+      });
+
+      // ══════════════════════════════════════════
+      //  GSAP REGISTER
+      // ══════════════════════════════════════════
+      gsap.registerPlugin(ScrollTrigger);
+
+      // ── Hero entrance — GSAP owns these elements entirely, no CSS opacity:0 ──
+      const heroTl = gsap.timeline({ delay: 0.15 });
+      heroTl
+        .from(".hero-badge", {
+          duration: 0.7,
+          opacity: 0,
+          y: 24,
+          ease: "power3.out",
+        })
+        .from(
+          ".hero h1",
+          { duration: 1.0, opacity: 0, y: 60, ease: "power4.out" },
+          "-=0.4",
+        )
+        .from(
+          ".hero p",
+          { duration: 0.8, opacity: 0, y: 30, ease: "power3.out" },
+          "-=0.55",
+        )
+        .from(
+          ".hero-cta",
+          { duration: 0.8, opacity: 0, y: 20, ease: "power3.out" },
+          "-=0.45",
+        )
+        .from(
+          ".stats",
+          { duration: 0.8, opacity: 0, y: 30, ease: "power3.out" },
+          "-=0.35",
+        )
+        .from(
+          ".stat-item",
+          {
+            duration: 0.6,
+            opacity: 0,
+            y: 20,
+            stagger: 0.12,
+            ease: "back.out(1.7)",
+          },
+          "-=0.5",
+        );
+
+      // ── Blob floating ──
+      gsap.to(".blob1", {
+        x: 40,
+        y: -60,
+        duration: 8,
+        ease: "sine.inOut",
+        yoyo: true,
+        repeat: -1,
+      });
+      gsap.to(".blob2", {
+        x: -50,
+        y: 40,
+        duration: 7,
+        ease: "sine.inOut",
+        yoyo: true,
+        repeat: -1,
+      });
+      gsap.to(".blob3", {
+        x: -30,
+        y: -50,
+        duration: 9,
+        ease: "sine.inOut",
+        yoyo: true,
+        repeat: -1,
+      });
+
+      // ── Parallax hero bg ──
+      gsap.to(".hero-bg", {
+        scrollTrigger: {
+          trigger: ".hero",
+          start: "top top",
+          end: "bottom top",
+          scrub: 1.5,
+        },
+        y: 120,
+      });
+
+      // ── Scroll reveals using gsap.from() — no CSS initial state conflict ──
+      // Standard reveal (fade up)
+      document.querySelectorAll(".reveal").forEach((el, i) => {
+        gsap.from(el, {
+          scrollTrigger: {
+            trigger: el,
+            start: "top 90%",
+            toggleActions: "play none none none",
+          },
+          duration: 0.8,
+          opacity: 0,
+          y: 36,
+          ease: "power3.out",
+          immediateRender: false,
+        });
+      });
+
+      // Reveal from left
+      document.querySelectorAll(".reveal-left").forEach((el) => {
+        gsap.from(el, {
+          scrollTrigger: {
+            trigger: el,
+            start: "top 88%",
+            toggleActions: "play none none none",
+          },
+          duration: 0.9,
+          opacity: 0,
+          x: -50,
+          ease: "power3.out",
+          immediateRender: false,
+        });
+      });
+
+      // Reveal from right
+      document.querySelectorAll(".reveal-right").forEach((el) => {
+        gsap.from(el, {
+          scrollTrigger: {
+            trigger: el,
+            start: "top 88%",
+            toggleActions: "play none none none",
+          },
+          duration: 0.9,
+          opacity: 0,
+          x: 50,
+          ease: "power3.out",
+          immediateRender: false,
+        });
+      });
+
+      // Feature cards staggered
+      gsap.from(".feature-card", {
+        scrollTrigger: {
+          trigger: ".features-grid",
+          start: "top 78%",
+          toggleActions: "play none none none",
+        },
+        duration: 0.7,
+        opacity: 0,
+        y: 50,
+        stagger: 0.08,
+        ease: "power3.out",
+        immediateRender: false,
+      });
+
+      // Pricing cards
+      gsap.from(".pricing-card", {
+        scrollTrigger: {
+          trigger: ".pricing-grid",
+          start: "top 78%",
+          toggleActions: "play none none none",
+        },
+        duration: 0.8,
+        opacity: 0,
+        y: 60,
+        stagger: 0.12,
+        ease: "back.out(1.2)",
+        immediateRender: false,
+      });
+
+      // ── Feature card hover ──
+      document.querySelectorAll(".feature-card").forEach((card) => {
+        card.addEventListener("mouseenter", () => {
+          gsap.to(card, { duration: 0.35, y: -10, ease: "power2.out" });
+        });
+        card.addEventListener("mouseleave", () => {
+          gsap.to(card, { duration: 0.35, y: 0, ease: "power2.out" });
+        });
+      });
+
+      // ── Pricing card hover ──
+      document.querySelectorAll(".pricing-card").forEach((card) => {
+        const isFeatured = card.classList.contains("featured");
+        card.addEventListener("mouseenter", () => {
+          gsap.to(card, { duration: 0.4, y: -12, ease: "power2.out" });
+        });
+        card.addEventListener("mouseleave", () => {
+          gsap.to(card, {
+            duration: 0.4,
+            y: 0,
+            scale: isFeatured ? 1.04 : 1,
+            ease: "power2.out",
+          });
+        });
+      });
+
+      // ── Button hover micro ──
+      document.querySelectorAll(".btn, .nav-cta, .send-btn").forEach((btn) => {
+        btn.addEventListener("mouseenter", () =>
+          gsap.to(btn, { duration: 0.25, scale: 1.04, ease: "power2.out" }),
+        );
+        btn.addEventListener("mouseleave", () =>
+          gsap.to(btn, { duration: 0.25, scale: 1, ease: "power2.out" }),
+        );
+      });
+
+      // ── Counter animation ──
+      function animateCounter(el) {
+        const target = parseFloat(el.dataset.target);
+        const suffix = el.dataset.suffix || (target < 100 ? "M+" : "");
+        const duration = 2.2;
+        const start = performance.now();
+
+        function update(now) {
+          const elapsed = (now - start) / 1000;
+          const progress = Math.min(elapsed / duration, 1);
+          const ease = 1 - Math.pow(1 - progress, 4);
+          const value = target * ease;
+          const display = target < 100 ? value.toFixed(1) : Math.round(value);
+          el.textContent = display + suffix;
+          if (progress < 1) requestAnimationFrame(update);
+        }
+        requestAnimationFrame(update);
+      }
+
+      ScrollTrigger.create({
+        trigger: ".stats",
+        start: "top 80%",
+        once: true,
+        onEnter: () => {
+          document
+            .querySelectorAll(".stat-number[data-target]")
+            .forEach(animateCounter);
+        },
+      });
+
+      // ── Cap visual floating ──
+      document.querySelectorAll(".cap-visual-inner").forEach((el, i) => {
+        gsap.to(el, {
+          y: -15,
+          duration: 3 + i,
+          ease: "sine.inOut",
+          yoyo: true,
+          repeat: -1,
+        });
+      });
+
+      // ── Form input focus anim ──
+      document.querySelectorAll("input, textarea").forEach((input) => {
+        input.addEventListener("focus", () => {
+          gsap.to(input.closest(".form-group"), {
+            duration: 0.2,
+            y: -2,
+            ease: "power2.out",
+          });
+        });
+        input.addEventListener("blur", () => {
+          gsap.to(input.closest(".form-group"), {
+            duration: 0.2,
+            y: 0,
+            ease: "power2.out",
+          });
+        });
+      });
+
+      // ── Nav link click animation ──
+      navLinks.forEach((link) => {
+        link.addEventListener("click", () => {
+          gsap.fromTo(
+            "main",
+            { opacity: 0.85 },
+            { opacity: 1, duration: 0.5, ease: "power2.out" },
+          );
+        });
+      });
+
+      // ══════════════════════════════════════════
+      //  TELEGRAM SEND
+      // ══════════════════════════════════════════
+      function showToast(message, isError = false) {
+        const toast = document.getElementById("toast");
+        toast.textContent = (isError ? "✕ " : "✓ ") + message;
+        toast.className = isError ? "error" : "";
+        toast.classList.add("show");
+        setTimeout(() => toast.classList.remove("show"), 4000);
+      }
+
+      async function sendToTelegram() {
+        const name = document.getElementById("contact-name").value.trim();
+        const email = document.getElementById("contact-email").value.trim();
+        const company = document.getElementById("contact-company").value.trim();
+        const message = document.getElementById("contact-message").value.trim();
+
+        if (!name || !email || !message) {
+          showToast("Please fill in name, email, and message.", true);
+          // Shake the form
+          gsap.to(".contact-form-wrap", {
+            x: [-8, 8, -6, 6, -3, 3, 0],
+            duration: 0.5,
+            ease: "power2.out",
+          });
+          return;
+        }
+
+        const btn = document.getElementById("send-btn");
+        const btnText = document.getElementById("send-btn-text");
+        btn.disabled = true;
+        btnText.textContent = "Sending...";
+        gsap.to(btn, { opacity: 0.7, duration: 0.2 });
+
+        const text = `
+🚀 *New Xirmon Lead*
+━━━━━━━━━━━━━━━━━━
+👤 *Name:* ${name}
+📧 *Email:* ${email}
+🏢 *Company:* ${company || "—"}
+━━━━━━━━━━━━━━━━━━
+💬 *Message:*
+${message}
+━━━━━━━━━━━━━━━━━━
+🕐 ${new Date().toLocaleString()}
+    `.trim();
+
+        try {
+          const res = await fetch("/api/contact", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ name, email, company, message }),
+          });
+
+          const data = await res.json();
+
+          if (data.ok) {
+            showToast("Message sent! We'll be in touch within 24h.");
+            // Clear form
+            [
+              "contact-name",
+              "contact-email",
+              "contact-company",
+              "contact-message",
+            ].forEach((id) => (document.getElementById(id).value = ""));
+            // Success animation
+            gsap.fromTo(
+              ".contact-form-wrap",
+              { scale: 0.99 },
+              { scale: 1, duration: 0.4, ease: "back.out(2)" },
+            );
+          } else {
+            throw new Error(data.description || "Telegram API error");
+          }
+        } catch (err) {
+          console.error(err);
+          showToast("Failed to send. Check bot token & chat ID.", true);
+        } finally {
+          btn.disabled = false;
+          btnText.textContent = "Send Message →";
+          gsap.to(btn, { opacity: 1, duration: 0.2 });
+        }
+      }
+
+      console.log("⚡ Xirmon — Advanced animations loaded.");
+    </script>
+  </body>
+</html>
